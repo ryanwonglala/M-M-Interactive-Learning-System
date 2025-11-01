@@ -11,7 +11,7 @@ import { dhTransform, deg2rad } from '../../utils/mathUtils';
 import { useLanguage } from '../../contexts/LanguageContext';
 import * as THREE from 'three';
 
-const DHLink = ({ T, label, color = '#3b82f6' }) => {
+const DHLink = ({ T, label, color = '#3b82f6', startPosition = [0, 0, 0] }) => {
   const position = [T[0][3], T[1][3], T[2][3]];
 
   const matrix = new THREE.Matrix4();
@@ -25,7 +25,7 @@ const DHLink = ({ T, label, color = '#3b82f6' }) => {
   return (
     <group>
       <Line
-        points={[[0, 0, 0], position]}
+        points={[startPosition, position]}
         color={color}
         lineWidth={5}
       />
@@ -55,6 +55,11 @@ const DHLink = ({ T, label, color = '#3b82f6' }) => {
 };
 
 const Scene3D = ({ T1, T2, T3 }) => {
+  // 提取T1 (Link 1) 的末端位置
+  const pos1 = [T1[0][3], T1[1][3], T1[2][3]];
+  // 提取T2 (Link 2) 的末端位置
+  const pos2 = [T2[0][3], T2[1][3], T2[2][3]];
+
   return (
     <>
       <color attach="background" args={['#0a0e27']} />
@@ -75,9 +80,9 @@ const Scene3D = ({ T1, T2, T3 }) => {
         Base
       </Text>
 
-      <DHLink T={T1} label="Link 1" color="#ef4444" />
-      <DHLink T={T2} label="Link 2" color="#22c55e" />
-      <DHLink T={T3} label="Link 3" color="#3b82f6" />
+      <DHLink T={T1} label="Link 1" color="#ef4444" startPosition={[0, 0, 0]} />
+      <DHLink T={T2} label="Link 2" color="#22c55e" startPosition={pos1} />
+      <DHLink T={T3} label="Link 3" color="#3b82f6" startPosition={pos2} />
 
       <OrbitControls enableDamping dampingFactor={0.05} />
     </>
@@ -122,11 +127,17 @@ const DHParametersModule = () => {
 
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 4; j++) {
+        result[i][j] = 0; // 确保每次计算前清零
         for (let k = 0; k < 4; k++) {
           result[i][j] += T_01[i][k] * T_12[k][j];
         }
       }
     }
+    // 手动设置 T[3][3]
+    result[3][0] = 0;
+    result[3][1] = 0;
+    result[3][2] = 0;
+    result[3][3] = 1;
 
     return result;
   }, [T1, theta2, d2, a2, alpha2]);
@@ -144,12 +155,18 @@ const DHParametersModule = () => {
 
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 4; j++) {
+        result[i][j] = 0; // 确保每次计算前清零
         for (let k = 0; k < 4; k++) {
           result[i][j] += T_02[i][k] * T_23[k][j];
         }
       }
     }
-
+    // 手动设置 T[3][3]
+    result[3][0] = 0;
+    result[3][1] = 0;
+    result[3][2] = 0;
+    result[3][3] = 1;
+    
     return result;
   }, [T2, theta3, d3, a3, alpha3]);
 
