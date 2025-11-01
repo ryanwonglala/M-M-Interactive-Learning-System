@@ -1,0 +1,181 @@
+{
+  "modules": [
+    {
+      "id": "rotation-matrix",
+      "title": "Rotation Matrix Visualizer",
+      "shortTitle": "Rotation Matrix",
+      "description": "Visualize 3D rotation matrices and understand how Euler angles transform coordinate frames",
+      "category": "kinematics",
+      "level": 1,
+      "concepts": [
+        "Rotation matrices preserve orthonormality (R^T R = I)",
+        "Determinant of rotation matrix equals 1",
+        "Multiple representations: Euler, Fixed, Axis-Angle, Quaternion"
+      ],
+      "linkedModules": ["euler-angles", "axis-angle", "quaternion"],
+      "mathFormulas": [
+        "R = R_z(\\theta_z) \\cdot R_y(\\theta_y) \\cdot R_x(\\theta_x)",
+        "R^T R = I",
+        "\\det(R) = 1"
+      ]
+    },
+    {
+      "id": "euler-angles",
+      "title": "Euler Angles & Gimbal Lock",
+      "shortTitle": "Euler Angles",
+      "description": "Explore Euler angle sequences and experience the gimbal lock singularity phenomenon",
+      "category": "kinematics",
+      "level": 1,
+      "concepts": [
+        "Intrinsic vs Extrinsic rotations",
+        "Gimbal lock occurs at ±90° pitch",
+        "Loss of one degree of freedom at singularity"
+      ],
+      "linkedModules": ["rotation-matrix", "quaternion"],
+      "mathFormulas": [
+        "R_{ZYX} = R_z(\\alpha) R_y(\\beta) R_x(\\gamma)",
+        "\\text{Gimbal Lock: } \\beta = \\pm 90°"
+      ]
+    },
+    {
+      "id": "axis-angle",
+      "title": "Axis-Angle Representation",
+      "shortTitle": "Axis-Angle",
+      "description": "Understand rotation as angle around an arbitrary axis using Rodrigues' formula",
+      "category": "kinematics",
+      "level": 2,
+      "concepts": [
+        "Any rotation can be represented by axis + angle",
+        "Rodrigues' rotation formula",
+        "Skew-symmetric matrix [ω]×"
+      ],
+      "linkedModules": ["rotation-matrix", "quaternion"],
+      "mathFormulas": [
+        "R = I + \\sin\\theta [\\omega]_\\times + (1-\\cos\\theta) [\\omega]_\\times^2",
+        "[\\omega]_\\times = \\begin{bmatrix} 0 & -\\omega_z & \\omega_y \\\\ \\omega_z & 0 & -\\omega_x \\\\ -\\omega_y & \\omega_x & 0 \\end{bmatrix}"
+      ]
+    },
+    {
+      "id": "quaternion",
+      "title": "Quaternion Playground",
+      "shortTitle": "Quaternion",
+      "description": "Master quaternions for singularity-free rotation interpolation",
+      "category": "kinematics",
+      "level": 2,
+      "concepts": [
+        "Quaternions avoid gimbal lock",
+        "Smooth interpolation with SLERP",
+        "Efficient for rotation composition"
+      ],
+      "linkedModules": ["euler-angles", "axis-angle", "rotation-matrix"],
+      "mathFormulas": [
+        "q = (\\varepsilon_0, \\varepsilon_1, \\varepsilon_2, \\varepsilon_3) = (\\cos\\frac{\\theta}{2}, \\sin\\frac{\\theta}{2}\\hat{\\omega})",
+        "||q|| = 1"
+      ]
+    },
+    {
+      "id": "homogeneous-transform",
+      "title": "Homogeneous Transformation Matrix",
+      "shortTitle": "Homogeneous Transform",
+      "description": "Combine rotation and translation in a single 4×4 matrix representation",
+      "category": "kinematics",
+      "level": 2,
+      "concepts": [
+        "Unified representation of rotation + translation",
+        "Chain transformations with matrix multiplication",
+        "Inverse transformation: T^-1"
+      ],
+      "linkedModules": ["rotation-matrix", "dh-parameters"],
+      "mathFormulas": [
+        "T = \\begin{bmatrix} R & p \\\\ 0 & 1 \\end{bmatrix}",
+        "T^{-1} = \\begin{bmatrix} R^T & -R^T p \\\\ 0 & 1 \\end{bmatrix}"
+      ]
+    },
+    {
+      "id": "dh-parameters",
+      "title": "DH Parameter Builder",
+      "shortTitle": "DH Parameters",
+      "description": "Build robot kinematic chains using Denavit-Hartenberg convention",
+      "category": "kinematics",
+      "level": 3,
+      "concepts": [
+        "Standard DH convention (a, α, d, θ)",
+        "Systematic frame assignment",
+        "Chain transformation: T = T1 × T2 × ... × Tn"
+      ],
+      "linkedModules": ["homogeneous-transform", "forward-kinematics"],
+      "mathFormulas": [
+        "^{i-1}T_i = R_z(\\theta_i) T_z(d_i) T_x(a_i) R_x(\\alpha_i)"
+      ]
+    },
+    {
+      "id": "forward-kinematics",
+      "title": "Forward Kinematics Simulator",
+      "shortTitle": "Forward Kinematics",
+      "description": "Calculate end-effector pose from joint angles",
+      "category": "kinematics",
+      "level": 3,
+      "concepts": [
+        "Map joint space → task space",
+        "End-effector position and orientation",
+        "Path tracing"
+      ],
+      "linkedModules": ["dh-parameters", "inverse-kinematics"],
+      "mathFormulas": [
+        "^0T_n = ^0T_1 \\times ^1T_2 \\times ... \\times ^{n-1}T_n"
+      ]
+    },
+    {
+      "id": "inverse-kinematics",
+      "title": "Inverse Kinematics Lab",
+      "shortTitle": "Inverse Kinematics",
+      "description": "Solve for joint angles given desired end-effector pose",
+      "category": "kinematics",
+      "level": 4,
+      "concepts": [
+        "Map task space → joint space",
+        "Multiple solutions (elbow up/down)",
+        "Geometric vs numerical methods"
+      ],
+      "linkedModules": ["forward-kinematics", "jacobian"],
+      "mathFormulas": [
+        "\\theta = f^{-1}(x, y)"
+      ]
+    },
+    {
+      "id": "jacobian",
+      "title": "Jacobian Visualizer",
+      "shortTitle": "Jacobian",
+      "description": "Understand velocity mapping and singularities through the Jacobian matrix",
+      "category": "dynamics",
+      "level": 4,
+      "concepts": [
+        "Maps joint velocities → end-effector velocities",
+        "Singularities when det(J) = 0",
+        "Linear approximation: Δx ≈ J Δθ"
+      ],
+      "linkedModules": ["inverse-kinematics", "dynamics"],
+      "mathFormulas": [
+        "\\dot{x} = J(\\theta) \\dot{\\theta}",
+        "\\text{Singularity: } \\det(J) = 0"
+      ]
+    },
+    {
+      "id": "dynamics",
+      "title": "Dynamics & Control Preview",
+      "shortTitle": "Dynamics",
+      "description": "Explore the relationship between forces, torques, and motion",
+      "category": "dynamics",
+      "level": 5,
+      "concepts": [
+        "Equation of motion: τ = M(q)q̈ + C(q,q̇) + g(q)",
+        "Mass matrix, Coriolis, and gravity terms",
+        "Energy conservation"
+      ],
+      "linkedModules": ["jacobian"],
+      "mathFormulas": [
+        "\\tau = M(q)\\ddot{q} + C(q, \\dot{q}) + g(q)"
+      ]
+    }
+  ]
+}
